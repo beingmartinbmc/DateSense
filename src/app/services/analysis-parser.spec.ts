@@ -48,8 +48,30 @@ describe('parseAnalysisResponse', () => {
     const res = parseAnalysisResponse(openAiEnvelope(JSON.stringify(validAnalysis)));
     expect(res.attraction_score).toBe(81);
     expect(res.archetype).toBe('Situationship Tax Audit');
-    expect(res.reply_suggestions).toHaveLength(5);
+    expect(res.reply_suggestions?.Balanced).toHaveLength(5);
     expect(res.conversation_stage).toBe('Momentum Window');
+  });
+
+  it('keeps only usable requested tones and drops the old transcript', () => {
+    const result = parseAnalysisResponse({
+      reply_suggestions: {
+        playful: [' Coffee or tea? ', null, ''],
+        Direct: 'Tea tomorrow?',
+        Flirty: [],
+        Bold: [false],
+        Unknown: ['ignore me'],
+      },
+      conversation_digest: 'private text',
+    });
+    expect(result.reply_suggestions).toEqual({
+      Playful: ['Coffee or tea?'],
+      Direct: ['Tea tomorrow?'],
+    });
+    expect(result).not.toHaveProperty('conversation_digest');
+  });
+
+  it('omits the reply section when no tone contains a usable reply', () => {
+    expect(parseAnalysisResponse({ reply_suggestions: { Balanced: [' '] } }).reply_suggestions).toBeNull();
   });
 
   it('parses JSON wrapped in markdown fences', () => {
@@ -120,7 +142,7 @@ describe('parseAnalysisResponse', () => {
   it('inserts missing commas between adjacent array strings', () => {
     const broken = '{"reply_suggestions": ["one" "two" "three"]}';
     const res = parseAnalysisResponse(openAiEnvelope(broken));
-    expect(res.reply_suggestions).toEqual(['one', 'two', 'three']);
+    expect(res.reply_suggestions).toEqual({ Balanced: ['one', 'two', 'three'] });
   });
 
   it('rejects unrelated JSON instead of inventing a zero-score verdict', () => {

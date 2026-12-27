@@ -2,6 +2,8 @@ import {
   AnalysisResponse,
   ConversationMomentum,
   ConversationStage,
+  REPLY_TONES,
+  RepliesByTone,
 } from '../models/analysis.model';
 
 /**
@@ -383,10 +385,28 @@ export function normalizeAnalysis(data: any): AnalysisResponse {
       data?.next_move,
       'Keep the conversation simple and wait for clearer signals before forcing the next step.',
     ),
-    reply_suggestions: normalizeStringList(data?.reply_suggestions),
+    reply_suggestions: normalizeReplies(data?.reply_suggestions),
     date_ideas: normalizeStringList(data?.date_ideas),
-    conversation_digest: normalizeText(data?.conversation_digest, ''),
   };
+}
+
+function normalizeReplies(value: unknown): RepliesByTone | null {
+  // Older reports in session storage have a flat list of default replies.
+  if (Array.isArray(value) || typeof value === 'string') {
+    const balanced = normalizeStringList(value);
+    return balanced.length ? { Balanced: balanced } : null;
+  }
+  if (!value || typeof value !== 'object') return null;
+
+  const groups: RepliesByTone = {};
+  for (const [key, items] of Object.entries(value)) {
+    const normalizedKey = key.trim().toLowerCase();
+    const tone = REPLY_TONES.find((name) => name.toLowerCase() === normalizedKey);
+    if (!tone) continue;
+    const replies = normalizeStringList(items);
+    if (replies.length) groups[tone] = replies;
+  }
+  return Object.keys(groups).length ? groups : null;
 }
 
 function looksLikeAnalysisObject(value: unknown): value is Record<string, unknown> {

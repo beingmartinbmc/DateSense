@@ -32,16 +32,8 @@ export interface AnalysisResponse {
   fake_golddigger_risk: string;
   fake_golddigger_reason: string;
   next_move: string;
-  reply_suggestions: string[];
+  reply_suggestions: RepliesByTone | null;
   date_ideas: string[];
-  /**
-   * A compact reconstruction of the conversation the model actually read.
-   *
-   * Screenshot mode leaves the client with no transcript at all, so without
-   * this, regenerating replies in a new tone had nothing to work from and
-   * produced generic text. Sent for tone changes, excluded from share tokens.
-   */
-  conversation_digest: string;
 }
 
 export interface ManualInputData {
@@ -59,18 +51,7 @@ export interface ManualInputData {
   goal?: string;
 }
 
-/** Tone presets for regenerating reply suggestions. */
-export type ReplyTone =
-  | 'Balanced'
-  | 'Playful'
-  | 'Flirty'
-  | 'Bold'
-  | 'Direct'
-  | 'Genuine'
-  | 'Funny'
-  | 'Unhinged';
-
-export const REPLY_TONES: ReplyTone[] = [
+export const REPLY_TONES = [
   'Balanced',
   'Playful',
   'Flirty',
@@ -79,4 +60,7 @@ export const REPLY_TONES: ReplyTone[] = [
   'Genuine',
   'Funny',
   'Unhinged',
-];
+] as const;
+
+export type ReplyTone = (typeof REPLY_TONES)[number];
+export type RepliesByTone = Partial<Record<ReplyTone, string[]>>;

@@ -27,10 +27,11 @@ function makeResult(overrides: Partial<AnalysisResponse> = {}): AnalysisResponse
     fake_golddigger_risk: 'None',
     fake_golddigger_reason: 'Nothing transactional in the exchange.',
     next_move: 'Suggest the trivia night directly, with a day attached.',
-    reply_suggestions: ['So is that a yes to trivia on Thursday?'],
+    reply_suggestions: {
+      Balanced: ['So is that a yes to trivia on Thursday?'],
+      Direct: ['Thursday at seven?'],
+    },
     date_ideas: ['True-crime trivia night at the pub on 5th'],
-    conversation_digest:
-      'You: what is the most embarrassing song on your playlist?\nThem: haha bold of you',
     ...overrides,
   };
 }
@@ -53,10 +54,8 @@ describe('ResultStore share tokens', () => {
     const result = makeResult();
     const decodedToken = atob(store.encodeShareToken(result).replace(/-/g, '+').replace(/_/g, '/'));
 
-    // The digest is the closest thing we hold to the raw chat.
-    expect(decodedToken).not.toContain('embarrassing song');
-    expect(decodedToken).not.toContain(result.conversation_digest);
-    expect(decodedToken).not.toContain(result.reply_suggestions[0]);
+    expect(decodedToken).not.toContain('trivia on Thursday');
+    expect(decodedToken).not.toContain('Thursday at seven');
     expect(decodedToken).not.toContain(result.next_move);
     expect(decodedToken).not.toContain(result.insights[0]);
     expect(decodedToken).not.toContain(result.green_flags[0]);
@@ -67,8 +66,7 @@ describe('ResultStore share tokens', () => {
   it('drops conversation content when decoding, even if a token carries it', () => {
     const decoded = store.decodeShareToken(store.encodeShareToken(makeResult()));
 
-    expect(decoded!.conversation_digest).toBe('');
-    expect(decoded!.reply_suggestions).toEqual([]);
+    expect(decoded!.reply_suggestions).toBeNull();
     expect(decoded!.insights).toEqual([]);
     expect(decoded!.next_move).toBe('');
   });
@@ -93,6 +91,7 @@ describe('Report lifetime', () => {
       const refreshed = new ResultStore();
       expect(refreshed.restore()).toBe(true);
       expect(refreshed.result()?.attraction_score).toBe(88);
+      expect(refreshed.result()?.reply_suggestions).toEqual(makeResult().reply_suggestions);
       expect(refreshed.imageUrls()).toEqual([]);
       store.clear();
       expect(revoke).toHaveBeenCalledWith('blob:second');
@@ -100,6 +99,22 @@ describe('Report lifetime', () => {
     } finally {
       vi.unstubAllGlobals();
     }
+  });
+
+  it('restores the flat reply list in older reports as the default tone', () => {
+    const store = new ResultStore();
+    sessionStorage.setItem(
+      'datesense:last-result',
+      JSON.stringify({
+        ...makeResult(),
+        reply_suggestions: ['Original suggestion'],
+        conversation_digest: 'private',
+      }),
+    );
+    expect(store.restore()).toBe(true);
+    expect(store.result()?.reply_suggestions).toEqual({ Balanced: ['Original suggestion'] });
+    expect(store.result()).not.toHaveProperty('conversation_digest');
+    store.clear();
   });
 
   it('keeps multilingual verdicts intact and ignores private fields on legacy links', () => {

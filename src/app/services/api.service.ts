@@ -12,13 +12,8 @@ import {
   timer,
   toArray,
 } from 'rxjs';
-import {
-  parseAnalysisResponse,
-  normalizeStringList,
-  parseJsonPayload,
-  extractContent,
-} from './analysis-parser';
-import { AnalysisResponse, ManualInputData, ReplyTone } from '../models/analysis.model';
+import { parseAnalysisResponse } from './analysis-parser';
+import { AnalysisResponse, ManualInputData } from '../models/analysis.model';
 import { environment } from '../../environments/environment';
 
 type MessageContent =
@@ -86,28 +81,7 @@ export class ApiService {
     );
   }
 
-  regenerateReplies(input: {
-    tone: ReplyTone;
-    chatMessages?: string;
-    archetype?: string;
-    brutalVerdict?: string;
-    count?: number;
-  }): Observable<string[]> {
-    return this.request((prompt) => prompt.buildReplyTonePrompt(input), 700, 0.8).pipe(
-      map((res) => {
-        const data = parseJsonPayload(extractContent(res));
-        const replies = normalizeStringList(data?.reply_suggestions);
-        if (!replies.length) throw new Error('The AI did not return any replies.');
-        return replies;
-      }),
-    );
-  }
-
-  private request(
-    content: (prompt: typeof import('../prompt')) => MessageContent,
-    maxTokens = 2800,
-    temperature = 0.2,
-  ) {
+  private request(content: (prompt: typeof import('../prompt')) => MessageContent) {
     // A local sample report doesn't need to download the model instructions.
     return from(import('../prompt')).pipe(
       switchMap((prompt) =>
@@ -117,8 +91,9 @@ export class ApiService {
               { role: 'system', content: prompt.DATESENSE_SYSTEM_CONTEXT },
               { role: 'user', content: content(prompt) },
             ],
-            maxTokens,
-            temperature,
+            // Allow room for the report and all eight sets of replies in one completion.
+            maxTokens: 4000,
+            temperature: 0.2,
             topP: 0.9,
             frequencyPenalty: 0,
             presencePenalty: 0,
