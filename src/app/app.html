@@ -1,1 +1,68 @@
-<router-outlet />
+<header class="wrap">
+  <a routerLink="/" class="brand" aria-label="DateSense home">
+    <img src="favicon.svg" alt="" width="44" height="44" />DateSense
+  </a>
+  <nav aria-label="Main">
+    <button class="plain help" (click)="help.showModal()">How it works</button>
+    <button class="plain privacy" (click)="privacy.showModal()">Privacy</button>
+    @if (home()) {
+      <a routerLink="/sample" class="button sample" (click)="analytics.track('demo_clicked')">
+        <ds-icon name="play" />Try sample chat
+      </a>
+    } @else {
+      <a routerLink="/" class="button sample"><ds-icon name="plus" />New chat</a>
+    }
+  </nav>
+</header>
+
+<main class="wrap"><router-outlet /></main>
+
+<footer class="wrap">
+  <span>© 2026 DateSense</span>
+  <button class="plain help-mobile" (click)="help.showModal()">How it works</button>
+  <button class="plain" (click)="privacy.showModal()">Privacy</button>
+</footer>
+
+<dialog #help aria-labelledby="help-title">
+  <button class="dismiss" (click)="help.close()" aria-label="Close">
+    <ds-icon name="close" />
+  </button>
+  <h2 id="help-title">How it works</h2>
+  <ol>
+    <li>
+      <strong>Add your chat.</strong> Drop in up to 10 screenshots, paste an image, or paste your
+      conversation as text. Crop out names, faces and contact details first.
+    </li>
+    <li>
+      <strong>Analyze the conversation.</strong> AI looks at who asks questions, how replies change,
+      and whether plans are taking shape. Scores are estimates.
+    </li>
+    <li>
+      <strong>Choose your next move.</strong> Read the evidence, try a reply in a different tone,
+      and copy the one that sounds like you.
+    </li>
+  </ol>
+  <button class="button primary" (click)="help.close()">Got it</button>
+</dialog>
+
+<dialog #privacy aria-labelledby="privacy-title">
+  <button class="dismiss" (click)="privacy.close()" aria-label="Close">
+    <ds-icon name="close" />
+  </button>
+  <h2 id="privacy-title">Your chat &amp; privacy</h2>
+  <p>
+    When you analyze, DateSense sends the selected screenshots or text through its gateway to
+    OpenAI. Rewriting replies sends a conversation summary and the verdict. The sample chat works
+    locally. Remove identifying details before you start.
+  </p>
+  <p>
+    Your latest report, including a short transcript, stays in this tab’s session storage until you
+    clear it or close the tab. Screenshot previews disappear on refresh. The daily usage count is
+    stored on this device.
+  </p>
+  <p>
+    Anyone with a share link can read its verdict and scores. Check the wording for personal details
+    before sharing.
+  </p>
+  <button class="button primary" (click)="privacy.close()">Got it</button>
+</dialog>

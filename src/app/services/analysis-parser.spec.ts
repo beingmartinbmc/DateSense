@@ -123,6 +123,10 @@ describe('parseAnalysisResponse', () => {
     expect(res.reply_suggestions).toEqual(['one', 'two', 'three']);
   });
 
+  it('rejects unrelated JSON instead of inventing a zero-score verdict', () => {
+    expect(() => parseAnalysisResponse(openAiEnvelope('{"error":"no result"}'))).toThrow(AnalysisParseError);
+  });
+
   it('throws AnalysisParseError on unrecoverable garbage', () => {
     expect(() => parseAnalysisResponse(openAiEnvelope('totally not json {{{'))).toThrow(
       AnalysisParseError,

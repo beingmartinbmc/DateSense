@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { ResultStore } from './result-store.service';
 import { AnalysisResponse } from '../models/analysis.model';
 
@@ -29,7 +29,8 @@ function makeResult(overrides: Partial<AnalysisResponse> = {}): AnalysisResponse
     next_move: 'Suggest the trivia night directly, with a day attached.',
     reply_suggestions: ['So is that a yes to trivia on Thursday?'],
     date_ideas: ['True-crime trivia night at the pub on 5th'],
-    conversation_digest: 'You: what is the most embarrassing song on your playlist?\nThem: haha bold of you',
+    conversation_digest:
+      'You: what is the most embarrassing song on your playlist?\nThem: haha bold of you',
     ...overrides,
   };
 }
@@ -50,9 +51,7 @@ describe('ResultStore share tokens', () => {
 
   it('never leaks conversation content into the token', () => {
     const result = makeResult();
-    const decodedToken = atob(
-      store.encodeShareToken(result).replace(/-/g, '+').replace(/_/g, '/'),
-    );
+    const decodedToken = atob(store.encodeShareToken(result).replace(/-/g, '+').replace(/_/g, '/'));
 
     // The digest is the closest thing we hold to the raw chat.
     expect(decodedToken).not.toContain('embarrassing song');
@@ -60,6 +59,9 @@ describe('ResultStore share tokens', () => {
     expect(decodedToken).not.toContain(result.reply_suggestions[0]);
     expect(decodedToken).not.toContain(result.next_move);
     expect(decodedToken).not.toContain(result.insights[0]);
+    expect(decodedToken).not.toContain(result.green_flags[0]);
+    expect(decodedToken).not.toContain(result.red_flags[0]);
+    expect(decodedToken).not.toContain(result.rizz_roast);
   });
 
   it('drops conversation content when decoding, even if a token carries it', () => {
@@ -74,5 +76,43 @@ describe('ResultStore share tokens', () => {
   it('returns null for a malformed token instead of throwing', () => {
     expect(store.decodeShareToken('not-a-real-token')).toBeNull();
     expect(store.decodeShareToken('')).toBeNull();
+  });
+});
+
+describe('Report lifetime', () => {
+  it('restores a report without screenshot URLs and clears its private data', () => {
+    const store = new ResultStore();
+    const revoke = vi.fn();
+    vi.stubGlobal('URL', { revokeObjectURL: revoke });
+    try {
+      store.set(makeResult(), ['blob:first']);
+      expect(revoke).not.toHaveBeenCalled();
+      store.set(makeResult({ attraction_score: 88 }), ['blob:second']);
+      expect(revoke).toHaveBeenCalledWith('blob:first');
+
+      const refreshed = new ResultStore();
+      expect(refreshed.restore()).toBe(true);
+      expect(refreshed.result()?.attraction_score).toBe(88);
+      expect(refreshed.imageUrls()).toEqual([]);
+      store.clear();
+      expect(revoke).toHaveBeenCalledWith('blob:second');
+      expect(new ResultStore().restore()).toBe(false);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('keeps multilingual verdicts intact and ignores private fields on legacy links', () => {
+    const store = new ResultStore();
+    const result = makeResult({ brutal_verdict: 'खूब बातें हुईं 💜' });
+    expect(store.decodeShareToken(store.encodeShareToken(result))?.brutal_verdict).toBe(
+      result.brutal_verdict,
+    );
+    const legacy = btoa(JSON.stringify({ bv: 'Good', a: 115, gf: ['personal'], rr: 'personal' }));
+    const decoded = store.decodeShareToken(legacy);
+    expect(decoded?.attraction_score).toBe(100);
+    expect(decoded?.green_flags).toEqual([]);
+    expect(decoded?.rizz_roast).toBe('');
+    expect(store.decodeShareToken(btoa('{}'))).toBeNull();
   });
 });

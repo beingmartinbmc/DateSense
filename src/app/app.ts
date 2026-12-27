@@ -1,20 +1,22 @@
-import { Component, OnInit, inject } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Component, computed, inject, OnInit } from '@angular/core';
+import { Router, RouterLink, RouterOutlet } from '@angular/router';
+import { Icon } from './components/icon';
 import { AnalyticsService } from './services/analytics.service';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
+  imports: [RouterOutlet, RouterLink, Icon],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
 export class App implements OnInit {
-  private analytics = inject(AnalyticsService);
+  protected readonly analytics = inject(AnalyticsService);
+  private readonly router = inject(Router);
+  readonly home = computed(
+    () => !this.router.lastSuccessfulNavigation()?.finalUrl?.root.children['primary'],
+  );
 
   ngOnInit(): void {
-    // Root-level init so EVERY entry point is measured. Doing this per-page
-    // meant visitors landing straight on a shared verdict (/#/r/:token) were
-    // never counted — which is exactly the traffic the viral loop produces.
     this.analytics.init();
   }
 }

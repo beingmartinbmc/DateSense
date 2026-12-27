@@ -1,39 +1,31 @@
-<mat-card
-  class="upload-zone"
-  [class.dragging]="isDragging()"
-  appearance="outlined"
-  role="button"
-  tabindex="0"
-  aria-label="Upload chat screenshots. Press Enter to browse, or drag and drop files here."
-  (dragover)="onDragOver($event)"
-  (dragleave)="onDragLeave($event)"
+<input
+  #picker
+  hidden
+  type="file"
+  accept="image/png,image/jpeg,image/webp"
+  multiple
+  (change)="select(picker.files); picker.value = ''"
+/>
+<button
+  class="zone"
+  [class.dragging]="dragging()"
+  [class.compact]="count()"
+  (dragover)="$event.preventDefault(); dragging.set(true)"
+  (dragleave)="dragging.set(false)"
   (drop)="onDrop($event)"
-  (click)="fileInput.click()"
-  (keydown.enter)="fileInput.click()"
-  (keydown.space)="$event.preventDefault(); fileInput.click()"
+  (click)="picker.click()"
 >
-  <mat-card-content class="upload-content">
-    <input
-      #fileInput
-      type="file"
-      accept="image/png,image/jpeg,image/webp"
-      multiple
-      style="display:none"
-      (change)="onFileInput($event)"
-    />
-
-    <div class="upload-icon-circle">
-      <mat-icon class="upload-icon">add_photo_alternate</mat-icon>
-    </div>
-    <p class="upload-title">Drag & drop your chat screenshots here</p>
-    <p class="upload-subtitle">or click to browse &middot; PNG, JPG, WebP up to 10MB &middot; multiple files OK</p>
-  </mat-card-content>
-</mat-card>
-
-@if (errorMessage()) {
-  <mat-card class="error-card">
-    <mat-card-content>
-      <p class="error-text"><mat-icon class="error-icon">error_outline</mat-icon> {{ errorMessage() }}</p>
-    </mat-card-content>
-  </mat-card>
-}
+  @if (count()) {
+    <ds-icon name="plus" /> Add screenshots ({{ count() }}/10)
+  } @else {
+    <img src="photos.svg" width="114" height="90" alt="" />
+    <strong>Drop screenshots here</strong>
+    <span class="options"
+      ><span class="browse">Browse files</span
+      ><span class="paste">
+        or paste <kbd>{{ pasteShortcut }}</kbd> <kbd>V</kbd></span
+      ></span
+    >
+    <span class="formats">PNG, JPG or WebP · Up to 10 MB each</span>
+  }
+</button>

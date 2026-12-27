@@ -39,7 +39,7 @@ export interface AnalysisResponse {
    *
    * Screenshot mode leaves the client with no transcript at all, so without
    * this, regenerating replies in a new tone had nothing to work from and
-   * produced generic text. Never leaves the device: excluded from share tokens.
+   * produced generic text. Sent for tone changes, excluded from share tokens.
    */
   conversation_digest: string;
 }

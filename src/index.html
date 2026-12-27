@@ -2,14 +2,14 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>DateSense — Brutally Honest Dating Chat Analysis</title>
+    <title>DateSense — Decode Your Dating Chats</title>
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="Upload a dating app screenshot and get a brutally honest read on attraction, ghosting risk, your rizz score, and exactly what to say next."
+      content="Paste your chat or upload screenshots for an AI read on attraction, mixed signals, ghosting risk and what to say next."
     />
-    <meta name="theme-color" content="#ec4899" />
+    <meta name="theme-color" content="#fffcf6" />
 
     <!-- Link previews. Without these, a shared verdict unfurls as a bare URL in
          WhatsApp/iMessage/Twitter, which kills the entire sharing loop.
@@ -18,10 +18,10 @@
          /r/:token, which GitHub Pages cannot do. -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="DateSense" />
-    <meta property="og:title" content="DateSense — Brutally Honest Dating Chat Analysis" />
+    <meta property="og:title" content="DateSense — Decode Your Dating Chats" />
     <meta
       property="og:description"
-      content="Attraction score, ghosting risk, and your rizz — rated in seconds from one screenshot."
+      content="Spot mixed signals, gauge interest and find a reply that sounds like you."
     />
     <meta property="og:url" content="https://beingmartinbmc.github.io/DateSense/" />
     <meta property="og:image" content="https://beingmartinbmc.github.io/DateSense/og-image.png" />
@@ -30,10 +30,10 @@
     <meta property="og:image:alt" content="DateSense — AI dating conversation analysis" />
 
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="DateSense — Brutally Honest Dating Chat Analysis" />
+    <meta name="twitter:title" content="DateSense — Decode Your Dating Chats" />
     <meta
       name="twitter:description"
-      content="Attraction score, ghosting risk, and your rizz — rated in seconds from one screenshot."
+      content="Spot mixed signals, gauge interest and find a reply that sounds like you."
     />
     <meta name="twitter:image" content="https://beingmartinbmc.github.io/DateSense/og-image.png" />
 
@@ -41,13 +41,16 @@
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="canonical" href="https://beingmartinbmc.github.io/DateSense/" />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Roboto:wght@300;400;500&display=swap"
-      rel="stylesheet"
-    />
-    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
+    <link rel="preload" href="fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <style>
+      @font-face {
+        font-family: 'DM Sans';
+        font-style: normal;
+        font-weight: 100 1000;
+        font-display: swap;
+        src: url('fonts/dm-sans-latin.woff2') format('woff2');
+      }
+    </style>
   </head>
   <body>
     <app-root></app-root>

@@ -1,79 +1,136 @@
-<div class="home-page">
-  <!-- Header -->
-  <div class="header">
-    <h1 class="title gradient-text">DateSense</h1>
-    <div class="badge">
-      <span class="badge-dot"></span>
-      <span class="badge-text">AI-Powered Analysis</span>
-    </div>
-    <p class="subtitle">
-      Upload a chat screenshot to analyze attraction, ghosting risk, and conversation health.
-    </p>
-    @if (!isLoading()) {
-      <button mat-stroked-button class="demo-btn" (click)="tryDemo()">
-        <mat-icon>auto_awesome</mat-icon>
-        Try it with a sample chat
-      </button>
-    }
-  </div>
+<div class="hero">
+  <section class="intro">
+    <h1>
+      Decode your<br /><span
+        >dating chats.<svg viewBox="0 0 210 20" aria-hidden="true">
+          <path d="M3 15Q80-5 207 9Q130 6 46 18" /></svg
+      ></span>
+    </h1>
+    <p>Get an honest AI read on attraction, ghosting risk, and what to say next.</p>
+    <img class="pair" src="chat-pair.svg" width="480" height="242" alt="" />
+  </section>
 
-  <!-- Main Content -->
-  <div class="page-container">
-    @if (isLoading()) {
-      <mat-card class="loading-card" appearance="outlined">
-        <mat-card-content class="loading-content">
-          <mat-spinner diameter="48" color="primary"></mat-spinner>
-          <p class="loading-text">{{ loadingMessage() }}</p>
-        </mat-card-content>
-      </mat-card>
+  <section class="panel analyzer" aria-label="Analyze a conversation" [attr.aria-busy]="loading()">
+    @if (loading()) {
+      <div class="loading">
+        <img src="favicon.svg" width="80" height="80" alt="" />
+        <h2 role="status">Reading your chat…</h2>
+        <p>Looking for signals and writing replies.</p>
+        <button class="plain" (click)="cancel()">Cancel analysis</button>
+      </div>
     } @else {
-      <div class="tab-body">
-        <app-upload-area (filesSelected)="onFilesSelected($event)" />
-        <p class="paste-hint"><mat-icon>content_paste</mat-icon> Tip: copy a screenshot and paste it here with {{ pasteShortcut }}</p>
-
-        @if (filePreviews().length > 0) {
-          <div class="preview-section">
-            <div class="preview-grid">
-              @for (preview of filePreviews(); track $index) {
-                <app-image-preview
-                  [imageUrl]="preview.url"
-                  [fileName]="preview.file.name"
-                  (removed)="removeFile($index)"
-                />
-              }
-            </div>
-            <div class="action-row">
-              <button mat-flat-button class="analyze-btn" (click)="analyze()">
-                Analyze {{ filePreviews().length === 1 ? 'Screenshot' : filePreviews().length + ' Screenshots' }}
-              </button>
-              @if (quotaRemaining() <= 10) {
-                <p class="quota-hint">
-                  {{ quotaRemaining() }} free {{ quotaRemaining() === 1 ? 'analysis' : 'analyses' }} left today
-                </p>
-              }
-            </div>
-          </div>
-        }
+      <div class="modes" role="group" aria-label="Conversation format">
+        <button [attr.aria-pressed]="mode() === 'screenshots'" (click)="selectMode('screenshots')">
+          <ds-icon name="image" />Screenshots
+        </button>
+        <button [attr.aria-pressed]="mode() === 'manual'" (click)="selectMode('manual')">
+          <ds-icon name="text" />Paste text
+        </button>
       </div>
 
-      @if (errorMessage()) {
-        <mat-card class="error-banner">
-          <mat-card-content>
-            <p class="error-text"><mat-icon>error_outline</mat-icon> {{ errorMessage() }}</p>
-          </mat-card-content>
-        </mat-card>
+      @if (mode() === 'screenshots') {
+        @if (previews().length) {
+          <div class="previews">
+            @for (preview of previews(); track preview.url) {
+              <app-image-preview
+                [imageUrl]="preview.url"
+                [fileName]="preview.file.name"
+                (removed)="removeFile($index)"
+              />
+            }
+          </div>
+        }
+        @if (previews().length < 10) {
+          <app-upload-area [count]="previews().length" (filesSelected)="onFilesSelected($event)" />
+        }
+      } @else {
+        <div class="editor">
+          <textarea
+            #text
+            aria-label="Conversation text"
+            [value]="chat()"
+            aria-describedby="chat-hint"
+            (input)="chat.set(text.value); error.set('')"
+            spellcheck="false"
+            placeholder="You: Still up for coffee this week?&#10;Them: Definitely! How’s Saturday?"
+          ></textarea>
+          <div id="chat-hint">
+            <span>Label each speaker as You or Them.</span>
+            <span [class.exceeded]="chat().length > textLimit"
+              >{{ chat().length }} / {{ textLimit }}</span
+            >
+          </div>
+        </div>
       }
-    }
-  </div>
 
-  <!-- Footer -->
-  <footer class="footer">
-    <p class="footer-text">&copy; 2026 DateSense. Made with passion and AI.</p>
-    <div class="footer-analytics">
-      <a href="https://info.flagcounter.com/giRi" target="_blank" class="analytics-link">
-        <span class="analytics-icon">📊</span>
-        <span>View Analytics</span>
-      </a>
-    </div>
-  </footer>
+      @if (error()) {
+        <p role="alert" class="error">{{ error() }}</p>
+      }
+      @if (remaining() <= 10) {
+        <p class="quota">
+          {{ remaining() }} {{ remaining() === 1 ? 'analysis' : 'analyses' }} left today
+        </p>
+      }
+      <button class="button primary" (click)="analyze()">
+        <ds-icon name="spark" />Analyze chat
+      </button>
+      <p class="note"><ds-icon name="lock" />Only sent to AI when you analyze</p>
+    }
+  </section>
 </div>
+
+<section class="features" aria-label="What you get">
+  <div>
+    <svg viewBox="0 0 60 60" aria-hidden="true">
+      <path
+        fill="#ff9ebc"
+        d="M33 52C24 46 4 36 4 20 4 7 19 1 28 16 34 0 53 4 54 18 55 31 44 43 33 52Z"
+      />
+      <path stroke="white" stroke-width="4" d="M11 20q0-5 5-6" />
+      <path d="m2 32 16-2 5-9 8 17 5-11 5 2 15-3" />
+    </svg>
+    <div>
+      <h2>Attraction score</h2>
+      <p>How into you are they?</p>
+    </div>
+  </div>
+  <div>
+    <svg viewBox="0 0 60 60" aria-hidden="true">
+      <g transform="rotate(9 30 30)">
+        <path fill="#b9a6ff" d="M9 27C9 1 48-3 50 26l2 24q0 5-5 2l-8-6-9 8-9-8-9 7q-5 2-5-2Z" />
+        <g fill="currentColor" stroke="none">
+          <ellipse cx="23" cy="26" rx="3.2" ry="5" />
+          <ellipse cx="37" cy="26" rx="3.2" ry="5" />
+          <ellipse cx="30" cy="35" rx="2.9" ry="3.7" />
+        </g>
+        <path stroke="white" d="M16 20q1-6 7-7" />
+      </g>
+    </svg>
+    <div>
+      <h2>Ghosting risk</h2>
+      <p>Spot signs of a slow fade.</p>
+    </div>
+  </div>
+  <div>
+    <svg viewBox="0 0 60 60" aria-hidden="true">
+      <path fill="#ffda72" d="m32 2-22 32 16-2-4 25 28-36-17 3 9-21Z" />
+      <path d="M8 7l6 6M3 19l8 2m32 20 7 7m-1-14 8 2" />
+    </svg>
+    <div>
+      <h2>Your rizz score</h2>
+      <p>See how your texts land.</p>
+    </div>
+  </div>
+  <div>
+    <svg viewBox="0 0 60 60" aria-hidden="true">
+      <g transform="rotate(-8 30 30)">
+        <path fill="#9ae5c9" d="M5 26Q5 7 27 7h7q21 0 21 19T34 45h-7L11 54l3-12Q5 38 5 26Z" />
+        <path d="M18 27h.1m12 0h.1m12 0h.1" stroke-width="6" />
+      </g>
+    </svg>
+    <div>
+      <h2>Smart replies</h2>
+      <p>Find the right words.</p>
+    </div>
+  </div>
+</section>

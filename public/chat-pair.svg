@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 242" fill="none" stroke="#211d2b" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5">
+  <defs>
+    <pattern id="dots" patternUnits="userSpaceOnUse" width="5" height="5">
+      <circle cx="2" cy="2" r=".9" fill="#211d2b" stroke="none" opacity=".4"/>
+    </pattern>
+    <g id="shoe">
+      <path fill="#211d2b" d="M0 0q-7-1-8 6l-1 13h42c1-12-10-20-22-15L8-1Z"/>
+      <path fill="white" stroke-width="2.8" d="M-10 17q20 2 44-1 3 4 0 7-24 2-45 0Z"/>
+      <path stroke="white" stroke-width="2.5" d="m12 5-2 4m9-5-2 4"/>
+    </g>
+    <path id="star" d="M0-15C2-4 4-2 13 0 4 2 2 4 0 15-2 4-4 2-13 0-4-2-2-4 0-15Z"/>
+    <g id="eye">
+      <ellipse rx="7.4" ry="15.3" fill="#211d2b" stroke="none"/>
+      <ellipse cx="2" cy="-6" rx="2.2" ry="3.8" fill="white" stroke="none"/>
+    </g>
+  </defs>
+  <g fill="#211d2b" stroke="none">
+    <ellipse cx="139" cy="226" rx="84" ry="5"/>
+    <ellipse cx="340" cy="226" rx="79" ry="5"/>
+  </g>
+  <!-- Running feet -->
+  <path stroke-width="7" d="M117 151q-4 43-34 47m90-50q-18 33 1 59m128-56q15 32 3 55m47-47q-2 44 38 35"/>
+  <use href="#shoe" transform="translate(82 195) rotate(64) scale(-1 1)"/>
+  <use href="#shoe" transform="translate(171 203)"/>
+  <use href="#shoe" transform="translate(309 203) scale(-1 1)"/>
+  <use href="#shoe" transform="translate(386 192) rotate(-64)"/>
+  <!-- Linked arms -->
+  <path stroke-width="6" d="M201 126q13 39 38 37t29-35M72 111q-39 4-45 30m364-36q34-2 47-35"/>
+  <g fill="#fff">
+    <g transform="translate(-6 -12)"><path d="M25 152q-13 6-8 18 1 4 5 3 3 11 12 5 6 0 6-10 2 7 7 4 4-4-4-15Z"/>
+    <path d="m22 172 1-5m10 10 1-8" stroke-width="2.5"/>
+    <rect x="23" y="148" width="23" height="10" rx="5" transform="rotate(15 35 153)"/></g>
+    <path d="M437 77c-8-12-6-21-1-21 4 0 5 8 7 8-1-17 4-27 9-24 4 2 0 17 1 18 7-12 12-15 15-11 3 4-6 15-6 17 12-7 15 1 6 9-4 4-12 10-18 10Z"/>
+    <path d="M443 64q7 2 7 9" stroke-width="2.5"/>
+    <rect x="432" y="75" width="23" height="10" rx="5" transform="rotate(28 443 80)"/>
+    <path d="M218 159c0-6 7-10 14-7l13-2c9-4 18 11 13 16l-12 10q-8 5-17-3-11-2-11-14Z"/>
+    <path d="M232 152c-9 9-2 13 5 9l4-2 10 9m-6 6-6-6" stroke-width="2.6"/>
+  </g>
+  <!-- Lavender message -->
+  <g transform="rotate(-9 142 108)">
+    <path fill="#b8a2ff" d="M68 103q0-49 43-50l60-2q44-1 44 41v21q0 40-43 42l-51 2q-12 13-38 14 9-9 9-20-24-8-24-35Z"/>
+    <path fill="url(#dots)" stroke="none" d="M70 106q5 36 45 36h54q38-2 44-31 1 42-43 42l-50 2q-12 13-33 14 8-11 7-19-29-8-24-44Z"/>
+    <path d="M81 85q4-18 24-20" stroke="#e9e0ff" stroke-width="6"/>
+    <use href="#eye" x="130" y="95"/><use href="#eye" x="174" y="95"/>
+    <path fill="#211d2b" d="M137 118q16 5 31-1-4 20-16 20-10 0-15-19Z"/>
+    <path fill="#ff879c" stroke="none" d="M144 129q7-5 16 2-9 10-16-2Z"/>
+    <g fill="#ff91aa" stroke="none">
+      <ellipse cx="113" cy="118" rx="13" ry="7"/>
+      <ellipse cx="190" cy="116" rx="12" ry="7"/>
+    </g>
+    <path stroke-width="1.9" d="m110 115-3 5m10-5-3 5m75-7-3 5m10-5-3 5"/>
+  </g>
+  <!-- Pink message -->
+  <g transform="rotate(9 333 108)">
+    <path fill="#ffadc8" d="M260 110c1-38 32-60 75-59 46 1 76 21 76 61 0 18-8 31-22 40q1 12 13 22-24 0-40-12-13 5-30 5c-41 0-73-20-72-57Z"/>
+    <path fill="url(#dots)" stroke="none" d="M262 110q8 42 70 43 62 0 76-47 4 27-21 45 1 12 11 21-20-1-36-12-14 5-30 5-68-1-70-55Z"/>
+    <path stroke="#ffe3ed" stroke-width="6" d="M363 66q16 3 25 15"/>
+    <path d="M287 106q9-20 20-3m34-1q9-18 20 3" stroke-width="5"/>
+    <path d="m286 104-5-3m80 3 5-4m-55 22q12 17 26-1"/>
+    <g fill="#ff8096" stroke="none">
+      <ellipse cx="291" cy="124" rx="13" ry="7"/>
+      <ellipse cx="359" cy="124" rx="13" ry="7"/>
+    </g>
+    <path stroke-width="1.9" d="m289 121-3 5m10-5-3 5m65-5-3 5m10-5-3 5"/>
+  </g>
+  <!-- Doodles -->
+  <path fill="#ff6f91" d="M238 61c-13-10-34-30-26-43 6-11 20-7 25 4 6-17 27-21 30-5 3 12-12 30-29 44Z"/>
+  <path stroke="white" stroke-width="4" d="M248 20q2-5 7-5"/>
+  <path d="m197 32-8-4m10-8-5-7m84 21 10-8m-5 18 10-2" stroke-width="3"/>
+  <use href="#star" fill="#ffda67" x="44" y="63"/>
+  <use href="#star" fill="#ffda67" transform="translate(443 158) scale(1.15)"/>
+  <use href="#star" fill="#211d2b" transform="translate(241 106) scale(.58)"/>
+  <use href="#star" fill="#211d2b" transform="translate(392 28) scale(.6)"/>
+  <path d="m19 92 8 3m-4-14 8 7m414 5 10 3m-17 7 8 5M89 210l-10 6m16 0-4 6m292-16 10 5m-14 3 5 6" stroke-width="2.8"/>
+</svg>

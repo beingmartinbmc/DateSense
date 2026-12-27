@@ -1,83 +1,82 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { MatCardModule } from '@angular/material/card';
-import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { Component, DestroyRef, computed, inject, input, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { finalize, of } from 'rxjs';
 import { ApiService } from '../../services/api.service';
 import { AnalyticsService } from '../../services/analytics.service';
-import { ReplyTone, REPLY_TONES } from '../../models/analysis.model';
+import { AnalysisResponse, ReplyTone, REPLY_TONES } from '../../models/analysis.model';
+import { SAMPLE_REPLIES } from '../../sample-chat';
+import { Icon } from '../icon';
 
 @Component({
   selector: 'app-reply-list',
-  standalone: true,
-  imports: [CommonModule, MatCardModule, MatButtonModule, MatIconModule, MatProgressSpinnerModule],
+  imports: [Icon],
   templateUrl: './reply-list.html',
   styleUrl: './reply-list.css',
 })
 export class ReplyList {
-  /** Initial replies produced by the main analysis. */
-  replies = input.required<string[]>();
-  /** Optional context so regeneration stays on-topic. */
-  archetype = input<string | undefined>(undefined);
-  brutalVerdict = input<string | undefined>(undefined);
-  /** The transcript the analysis reconstructed — without it, rewritten replies
-   * have no conversation to reference and come back generic. */
-  conversationDigest = input<string | undefined>(undefined);
-
-  private api = inject(ApiService);
-  private analytics = inject(AnalyticsService);
+  readonly result = input.required<AnalysisResponse>();
+  readonly sample = input(false);
+  private readonly api = inject(ApiService);
+  private readonly analytics = inject(AnalyticsService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly regenerated = signal<string[] | null>(null);
+  private copyTimer?: ReturnType<typeof setTimeout>;
 
   readonly tones = REPLY_TONES;
-  /** The currently displayed replies (swapped out when a tone is regenerated). */
-  private regenerated = signal<string[] | null>(null);
-  displayReplies = computed(() => this.regenerated() ?? this.replies());
+  readonly replies = computed(() => this.regenerated() ?? this.result().reply_suggestions);
+  readonly activeTone = signal<ReplyTone | null>(null);
+  readonly pending = signal<ReplyTone | null>(null);
+  readonly error = signal('');
+  readonly copiedIndex = signal<number | null>(null);
 
-  activeTone = signal<ReplyTone | null>(null);
-  isRegenerating = signal(false);
-  regenError = signal<string | null>(null);
-  copiedIndex = signal<number | null>(null);
+  constructor() {
+    this.destroyRef.onDestroy(() => clearTimeout(this.copyTimer));
+  }
 
   async copyReply(text: string, index: number): Promise<void> {
+    this.error.set('');
     try {
       await navigator.clipboard.writeText(text);
+      clearTimeout(this.copyTimer);
       this.copiedIndex.set(index);
       this.analytics.track('reply_copied', { index });
-      setTimeout(() => this.copiedIndex.set(null), 1500);
+      this.copyTimer = setTimeout(() => this.copiedIndex.set(null), 1800);
     } catch {
-      // clipboard API may not be available
+      this.error.set('Clipboard unavailable. Select the reply text and copy it manually.');
     }
   }
 
   regenerate(tone: ReplyTone): void {
-    if (this.isRegenerating()) return;
-    this.regenError.set(null);
-    this.activeTone.set(tone);
-    this.isRegenerating.set(true);
+    if (this.pending()) return;
+    this.error.set('');
+    this.pending.set(tone);
     this.copiedIndex.set(null);
-    this.analytics.track('replies_regenerated', { tone });
+    const result = this.result();
+    const request = this.sample()
+      ? of(SAMPLE_REPLIES[tone])
+      : this.api.regenerateReplies({
+          tone,
+          chatMessages: result.conversation_digest,
+          archetype: result.archetype,
+          brutalVerdict: result.brutal_verdict,
+          count: result.reply_suggestions.length || 5,
+        });
 
-    this.api
-      .regenerateReplies({
-        tone,
-        chatMessages: this.conversationDigest(),
-        archetype: this.archetype(),
-        brutalVerdict: this.brutalVerdict(),
-        count: this.replies().length || 5,
-      })
+    request
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.pending.set(null)),
+      )
       .subscribe({
         next: (replies) => {
+          this.activeTone.set(tone);
           this.regenerated.set(replies);
-          this.isRegenerating.set(false);
+          this.analytics.track('replies_regenerated', { tone, sample: this.sample() });
         },
-        error: (error) => {
-          console.error('Reply regeneration failed', error);
-          this.isRegenerating.set(false);
-          this.activeTone.set(null);
-          this.regenError.set(
-            error?.message?.trim() || 'Could not regenerate replies. Please try again.',
-          );
-        },
+        error: () =>
+          this.error.set(
+            'Couldn’t rewrite these replies. Your previous suggestions are still here.',
+          ),
       });
   }
 }

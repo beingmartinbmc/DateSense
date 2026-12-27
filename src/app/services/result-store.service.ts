@@ -1,16 +1,11 @@
 import { Injectable, signal } from '@angular/core';
-import { AnalysisResponse } from './api.service';
+import { AnalysisResponse } from '../models/analysis.model';
+import { normalizeAnalysis } from './analysis-parser';
 
 const STORAGE_KEY = 'datesense:last-result';
 
-/**
- * Holds the most recent analysis result so the dashboard survives a page
- * refresh (router navigation state alone is wiped on reload) and so results
- * can be encoded into a shareable link.
- *
- * Screenshots are intentionally NOT persisted or shared — only the analysis
- * payload, which contains no raw chat messages. This keeps shared links safe
- * by default (no chats, no names, no faces leak out).
+/** Reports can contain reconstructed messages. Keep them in this tab only.
+ * Preview URLs are owned by this store until replacement, clearing or refresh.
  */
 @Injectable({ providedIn: 'root' })
 export class ResultStore {
@@ -18,6 +13,7 @@ export class ResultStore {
   readonly imageUrls = signal<string[]>([]);
 
   set(result: AnalysisResponse, imageUrls: string[] = []): void {
+    this.revokeImages();
     this.result.set(result);
     this.imageUrls.set(imageUrls);
     this.persist(result);
@@ -41,7 +37,8 @@ export class ResultStore {
       const raw = sessionStorage.getItem(STORAGE_KEY);
       if (!raw) return false;
       const parsed = JSON.parse(raw) as AnalysisResponse;
-      this.result.set(parsed);
+      if (typeof parsed?.brutal_verdict !== 'string') return false;
+      this.result.set(normalizeAnalysis(parsed));
       return true;
     } catch {
       return false;
@@ -50,6 +47,7 @@ export class ResultStore {
 
   private persist(result: AnalysisResponse): void {
     try {
+      sessionStorage.removeItem(STORAGE_KEY);
       sessionStorage.setItem(STORAGE_KEY, JSON.stringify(result));
     } catch {
       // Storage full or unavailable — non-fatal, dashboard still works in-memory.
@@ -69,7 +67,7 @@ export class ResultStore {
   // fragment so it never hits a server. This gives shareable, refresh-proof
   // links with zero backend.
 
-  /** A compact, share-safe subset of the analysis (no raw chat content exists in it anyway). */
+  /** Explicit allowlist. Keep the only two free-text fields visible in the share preview. */
   encodeShareToken(result: AnalysisResponse): string {
     const payload = {
       a: result.attraction_score,
@@ -83,10 +81,6 @@ export class ResultStore {
       mo: result.momentum,
       ar: result.archetype,
       bv: result.brutal_verdict,
-      rr: result.rizz_roast,
-      gf: result.green_flags,
-      rf: result.red_flags,
-      fr: result.fake_golddigger_risk,
     };
     return this.toBase64Url(JSON.stringify(payload));
   }
@@ -94,32 +88,25 @@ export class ResultStore {
   /** Reconstruct a (partial) AnalysisResponse from a share token. */
   decodeShareToken(token: string): AnalysisResponse | null {
     try {
-      const json = this.fromBase64Url(token);
-      const p = JSON.parse(json);
+      const p = JSON.parse(this.fromBase64Url(token));
+      if (typeof p?.bv !== 'string' || !p.bv.trim()) return null;
       return {
-        attraction_score: p.a ?? 0,
-        ghosting_risk: p.g ?? 0,
-        conversation_health: p.h ?? 0,
-        response_effort_balance: p.e ?? 0,
-        meetup_readiness: p.m ?? 0,
-        confidence_score: p.c ?? 0,
-        rizz_score: p.r ?? 0,
-        conversation_stage: p.st ?? 'Unknown',
-        momentum: p.mo ?? 'Unknown',
-        archetype: p.ar ?? 'Mixed Signals',
-        brutal_verdict: p.bv ?? '',
-        rizz_roast: p.rr ?? '',
-        insights: [],
-        green_flags: Array.isArray(p.gf) ? p.gf : [],
-        red_flags: Array.isArray(p.rf) ? p.rf : [],
-        fake_golddigger_risk: p.fr ?? 'None',
+        ...normalizeAnalysis({
+          attraction_score: p.a,
+          ghosting_risk: p.g,
+          conversation_health: p.h,
+          response_effort_balance: p.e,
+          meetup_readiness: p.m,
+          confidence_score: p.c,
+          rizz_score: p.r,
+          conversation_stage: p.st,
+          momentum: p.mo,
+          archetype: p.ar,
+          brutal_verdict: p.bv,
+        }),
+        rizz_roast: '',
         fake_golddigger_reason: '',
         next_move: '',
-        reply_suggestions: [],
-        date_ideas: [],
-        // Deliberately never encoded into a share token — it is the closest
-        // thing to the raw chat, and shared links must stay content-free.
-        conversation_digest: '',
       };
     } catch {
       return null;
@@ -127,13 +114,13 @@ export class ResultStore {
   }
 
   private toBase64Url(input: string): string {
-    const b64 = btoa(unescape(encodeURIComponent(input)));
+    const b64 = btoa(String.fromCharCode(...new TextEncoder().encode(input)));
     return b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   }
 
   private fromBase64Url(input: string): string {
     const b64 = input.replace(/-/g, '+').replace(/_/g, '/');
     const padded = b64 + '='.repeat((4 - (b64.length % 4)) % 4);
-    return decodeURIComponent(escape(atob(padded)));
+    return new TextDecoder().decode(Uint8Array.from(atob(padded), (char) => char.charCodeAt(0)));
   }
 }
