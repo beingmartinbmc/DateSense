@@ -1,23 +1,18 @@
 <h2>Suggested replies</h2>
-<p class="hint">Pick a tone to rewrite your replies.</p>
-<div class="tones" role="group" aria-label="Reply tone">
-  @for (tone of tones; track tone) {
-    <button
-      [attr.aria-pressed]="activeTone() === tone"
-      [disabled]="pending()"
-      (click)="regenerate(tone)"
-    >
-      {{ tone }}
-    </button>
-  }
-</div>
-@if (pending()) {
-  <p role="status">Writing {{ pending()?.toLowerCase() }} replies…</p>
+@if (tones().length > 1) {
+  <p class="hint">Pick a tone to see your options.</p>
+  <div class="tones" role="group" aria-label="Reply tone">
+    @for (tone of tones(); track tone) {
+      <button [attr.aria-pressed]="activeTone() === tone" (click)="selectTone(tone)">
+        {{ tone }}
+      </button>
+    }
+  </div>
 }
 @if (error()) {
   <p role="alert" class="error">{{ error() }}</p>
 }
-<div class="replies" aria-live="polite" [attr.aria-busy]="!!pending()">
+<div class="replies" aria-live="polite">
   @for (reply of replies(); track $index) {
     <div class="reply">
       <p>{{ reply }}</p>

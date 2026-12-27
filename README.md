@@ -9,7 +9,7 @@
 
 ## Privacy
 
-Remove identifying details first. **Analyze chat** sends only the selected input mode through the AI gateway to OpenAI. Rewriting replies sends a short transcript and verdict context. DateSense keeps the latest report, including that transcript, in the current tab’s session storage. Use **Clear this report** to remove it. Screenshot previews last in memory until replacement, clearing or reload. A daily usage counter uses local storage.
+Remove identifying details first. **Analyze chat** sends only the selected input mode through the AI gateway to OpenAI. The analysis requests all eight reply tones together. Switching tones uses the replies already in the report. DateSense keeps the latest report, including these suggestions, in the current tab’s session storage. Use **Clear this report** to remove it. Screenshot previews last in memory until replacement, clearing or reload. A daily usage counter uses local storage.
 
 A share link contains the displayed archetype and verdict, scores, stage and momentum. It is readable by anyone with the link. Review the wording before sharing. Older links may already contain extra fields.
 

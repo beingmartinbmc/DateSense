@@ -15,7 +15,7 @@ You: respectable. there's a great true crime themed trivia night at the pub on 5
 Alex: oh nice maybe!`;
 
 // Curated examples keep every demo tone usable without a gateway key or quota.
-export const SAMPLE_REPLIES: Record<ReplyTone, string[]> = {
+const SAMPLE_REPLIES: Record<ReplyTone, string[]> = {
   Balanced: [
     'trivia’s thursday at 7, want to team up?',
     'if trivia’s a maybe, how about coffee this weekend?',
@@ -83,10 +83,9 @@ export const SAMPLE_RESULT: AnalysisResponse = {
   fake_golddigger_reason: 'No requests for money or favors appear in this exchange.',
   next_move:
     'Give trivia a day and time. If Alex stays vague without suggesting another day, leave the next move to them.',
-  reply_suggestions: SAMPLE_REPLIES.Balanced,
+  reply_suggestions: SAMPLE_REPLIES,
   date_ideas: [
     'Team up for true-crime trivia at the pub on 5th.',
     'Trade guilty-pleasure playlists over iced coffee.',
   ],
-  conversation_digest: SAMPLE_CHAT,
 };

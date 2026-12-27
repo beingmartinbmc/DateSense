@@ -18,7 +18,6 @@ export type AnalyticsEvent =
   | 'analysis_succeeded'
   | 'analysis_failed'
   | 'reply_copied'
-  | 'replies_regenerated'
   | 'share_link_copied'
   | 'shared_link_opened';
 
