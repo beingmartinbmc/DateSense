@@ -1,18 +1,14 @@
 import { Component, input, output } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { MatCardModule } from '@angular/material/card';
-import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
+import { Icon } from '../icon';
 
 @Component({
   selector: 'app-image-preview',
-  standalone: true,
-  imports: [CommonModule, MatCardModule, MatButtonModule, MatIconModule],
+  imports: [Icon],
   templateUrl: './image-preview.html',
   styleUrl: './image-preview.css',
 })
 export class ImagePreview {
-  imageUrl = input.required<string>();
-  fileName = input.required<string>();
-  removed = output<void>();
+  readonly imageUrl = input.required<string>();
+  readonly fileName = input.required<string>();
+  readonly removed = output<void>();
 }

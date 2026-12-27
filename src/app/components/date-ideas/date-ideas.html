@@ -1,13 +1,8 @@
-<mat-card appearance="outlined" class="ideas-card">
-  <mat-card-content>
-    <h3 class="section-title">Date Ideas</h3>
-    <div class="ideas-grid">
-      @for (idea of uniqueIdeas(); track $index) {
-        <div class="idea-item">
-          <span class="idea-emoji">{{ emojiFor($index) }}</span>
-          <p class="idea-text">{{ idea }}</p>
-        </div>
-      }
-    </div>
-  </mat-card-content>
-</mat-card>
+<section>
+  <h2>Date ideas</h2>
+  <ul>
+    @for (idea of uniqueIdeas(); track idea) {
+      <li>{{ idea }}</li>
+    }
+  </ul>
+</section>

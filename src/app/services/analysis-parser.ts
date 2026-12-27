@@ -26,6 +26,9 @@ export class AnalysisParseError extends Error {
 export function parseAnalysisResponse(raw: unknown): AnalysisResponse {
   const content = extractContent(raw);
   const data = parseJsonPayload(content);
+  if (!looksLikeAnalysisObject(data)) {
+    throw new AnalysisParseError('The response did not contain an analysis.');
+  }
   return normalizeAnalysis(data);
 }
 
@@ -88,12 +91,14 @@ function stringifyContent(value: unknown): string {
 
 export function parseJsonPayload(content: string): any {
   const cleaned = content.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '');
+  const direct = tryParseJson(cleaned);
+  if (direct) return direct;
+
   const repaired = repairPrematureObjectClose(cleaned);
   const extracted = extractJsonObject(cleaned);
   const repairedExtracted = extractJsonObject(repaired);
 
   const candidates = [
-    cleaned,
     repaired,
     repairedExtracted,
     extracted,
@@ -392,6 +397,9 @@ function looksLikeAnalysisObject(value: unknown): value is Record<string, unknow
     ('conversation_health' in value ||
       'attraction_score' in value ||
       'ghosting_risk' in value ||
+      'brutal_verdict' in value ||
+      'conversation_stage' in value ||
+      'insights' in value ||
       'reply_suggestions' in value)
   );
 }
